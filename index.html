@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Acceso Exclusivo</title>
+
+  <!-- Tipografías: una geométrica para la interfaz "de acceso" y una serif elegante para la carta romántica -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=EB+Garamond:ital@0;1&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Fondo compartido: lluvia de caracteres tipo Matrix + resplandor rojo -->
+  <canvas id="matrix-canvas" aria-hidden="true"></canvas>
+  <div class="red-glow" aria-hidden="true"></div>
+  <div class="noise-overlay" aria-hidden="true"></div>
+
+  <!-- ============================================= -->
+  <!-- PANTALLA 1 — ACCESO RESTRINGIDO                -->
+  <!-- ============================================= -->
+  <main id="lock-screen" class="screen">
+    <section class="lock-card" id="lockCard">
+
+      <!-- Ícono de candado animado (SVG puro, se anima con CSS) -->
+      <div class="lock-icon-wrap">
+        <svg class="lock-icon" id="lockIcon" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect class="lock-body" x="25" y="45" width="50" height="42" rx="8" stroke="currentColor" stroke-width="4"/>
+          <path class="lock-shackle" d="M35 45V32C35 20.9543 43.9543 12 55 12C66.0457 12 75 20.9543 75 32V45" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+          <circle class="lock-dot" cx="50" cy="63" r="4" fill="currentColor"/>
+          <line class="lock-slot" x1="50" y1="67" x2="50" y2="76" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+        <div class="lock-pulse"></div>
+      </div>
+
+      <p class="eyebrow">ACCESO&nbsp;NIVEL&nbsp;ÚNICO</p>
+      <h1 class="lock-title">Esto no es para cualquiera.</h1>
+      <p class="lock-subtitle">Solo una persona en el mundo tiene la llave de esta puerta. Si eres tú, lo sabrás.</p>
+
+      <form id="unlockForm" class="unlock-form" autocomplete="off">
+        <div class="input-wrap">
+          <input
+            type="text"
+            id="nameInput"
+            class="name-input"
+            placeholder="Escribe tu nombre"
+            aria-label="Escribe tu nombre para desbloquear"
+            required
+          />
+          <span class="input-line"></span>
+        </div>
+
+        <button type="submit" class="unlock-btn" id="unlockBtn">
+          <span class="btn-label">Desbloquear</span>
+          <span class="btn-glow"></span>
+        </button>
+
+        <p class="error-msg" id="errorMsg" role="alert">Ese nombre no abre esta puerta. Inténtalo otra vez.</p>
+      </form>
+    </section>
+  </main>
+
+  <!-- ============================================= -->
+  <!-- PANTALLA 2 — EXPERIENCIA ROMÁNTICA              -->
+  <!-- ============================================= -->
+  <main id="love-screen" class="screen love-screen" hidden>
+
+    <canvas id="hearts-canvas" aria-hidden="true"></canvas>
+
+    <!-- HERO / carta de amor -->
+    <section class="section hero-section" data-reveal>
+      <p class="eyebrow eyebrow--love">para ti</p>
+      <h1 class="hero-title">La puerta se abrió.</h1>
+
+      <article class="love-letter" id="loveLetter">
+        <p class="letter-line">Hola, amor.</p>
+        <p class="letter-line">Si estás leyendo esto es porque escribiste el único nombre que podía abrir esta puerta: el tuyo.</p>
+        <p class="letter-line">Quería crear un lugar solo para nosotros. Un pequeño rincón del internet que hable de lo que siento cada día contigo.</p>
+        <p class="letter-line letter-signature">Con todo mi cariño.</p>
+      </article>
+
+      <div class="scroll-hint" id="scrollHint">
+        <span>Sigue bajando</span>
+        <div class="scroll-hint-line"></div>
+      </div>
+    </section>
+
+    <!-- CONTADOR -->
+    <section class="section counter-section" data-reveal>
+      <p class="eyebrow eyebrow--love">nuestro tiempo</p>
+      <h2 class="section-title">Llevamos juntos</h2>
+
+      <div class="counter" id="counter">
+        <div class="counter-unit">
+          <span class="counter-number" id="countDays">0</span>
+          <span class="counter-label">días</span>
+        </div>
+        <div class="counter-unit">
+          <span class="counter-number" id="countHours">00</span>
+          <span class="counter-label">horas</span>
+        </div>
+        <div class="counter-unit">
+          <span class="counter-number" id="countMinutes">00</span>
+          <span class="counter-label">min</span>
+        </div>
+        <div class="counter-unit">
+          <span class="counter-number" id="countSeconds">00</span>
+          <span class="counter-label">seg</span>
+        </div>
+      </div>
+      <p class="counter-caption">y cada segundo sigue sumando.</p>
+    </section>
+
+    <!-- FRASES CON EFECTO MÁQUINA DE ESCRIBIR -->
+    <section class="section typewriter-section" data-reveal>
+      <p class="typewriter" id="typewriter" aria-live="polite"></p>
+    </section>
+
+    <!-- GALERÍA -->
+    <section class="section gallery-section" data-reveal id="gallerySection">
+      <p class="eyebrow eyebrow--love">recuerdos</p>
+      <h2 class="section-title">Momentos que guardo</h2>
+
+      <div class="gallery" id="gallery">
+        <!-- Cada marco carga su foto desde la carpeta "images" (ver style.css,
+             clases .gallery-frame--1 a --6). Solo tienes que crear esa carpeta
+             junto a index.html y guardar ahí tus fotos con estos nombres:
+             recuerdo-1.jpg, recuerdo-2.jpg ... recuerdo-6.jpg
+             (o cambia las rutas en style.css si prefieres otros nombres). -->
+        <figure class="gallery-item" data-reveal-item>
+          <div class="gallery-frame gallery-frame--1"></div>
+          <figcaption>01 · fotito</figcaption>
+        </figure>
+        <figure class="gallery-item" data-reveal-item>
+          <div class="gallery-frame gallery-frame--2"></div>
+          <figcaption>02 · benitoo</figcaption>
+        </figure>
+        <figure class="gallery-item" data-reveal-item>
+          <div class="gallery-frame gallery-frame--3"></div>
+          <figcaption>03 · besito</figcaption>
+        </figure>
+        <figure class="gallery-item" data-reveal-item>
+          <div class="gallery-frame gallery-frame--4"></div>
+          <figcaption>04 · eres una princesa</figcaption>
+        </figure>
+        <figure class="gallery-item" data-reveal-item>
+          <div class="gallery-frame gallery-frame--5"></div>
+          <figcaption>05 · regalito</figcaption>
+        </figure>
+        <figure class="gallery-item" data-reveal-item>
+          <div class="gallery-frame gallery-frame--6"></div>
+          <figcaption>06 · nuestra familia</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ACCIONES: canción y recuerdos -->
+    <section class="section actions-section" data-reveal>
+      <p class="eyebrow eyebrow--love">para sentir</p>
+      <h2 class="section-title">Un poco más</h2>
+
+      <div class="actions">
+        <button class="action-btn" id="songBtn" type="button">
+          <span class="action-icon" id="songIcon">♪</span>
+          <span class="action-text">
+            <strong>Nuestra cancion</strong>
+            <small id="songStatus">Toca para reproducir</small>
+          </span>
+        </button>
+      </div>
+
+      <!-- Coloca aquí el archivo de audio real: crea una carpeta "audio" junto a
+           index.html y guarda dentro la canción con este nombre exacto,
+           o cambia la ruta del atributo src por la que prefieras. -->
+      <audio id="songAudio" src="audio/tu-y-yo-la-misma-gente.wav" preload="none" loop></audio>
+
+      <p class="footer-note">hecho con código y con cariño.</p>
+    </section>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
